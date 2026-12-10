@@ -1,0 +1,176 @@
+<!doctype html><html><head><meta charset=utf-8><meta name=robots content="noindex">
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Just the Tip Luck Report</title>
+<style>
+:root{--page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;--grid:#e1e0d9;
+--axis:#c3c2b7;--border:rgba(11,11,11,.10);--pos:#2a78d6;--neg:#e34948;--mid:#f0efec;--up:#006300;--down:#c4312f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--page:#0d0d0d;--surface:#1a1a19;--ink:#f0efec;
+--ink2:#c3c2b7;--grid:#2c2c2a;--axis:#383835;--border:rgba(255,255,255,.10);--pos:#3987e5;--neg:#e66767;--mid:#383835;
+--up:#0ca30c;--down:#e66767}}
+:root[data-theme=dark]{--page:#0d0d0d;--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--grid:#2c2c2a;
+--axis:#383835;--border:rgba(255,255,255,.10);--pos:#3987e5;--neg:#e66767;--mid:#383835;--up:#0ca30c;--down:#e66767}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 -apple-system,system-ui,sans-serif;padding:28px 16px 48px}
+.wrap{max-width:1100px;margin:auto}
+.db{display:grid;grid-template-columns:minmax(120px,max-content) 1fr 150px;gap:4px 14px;align-items:center}
+.db .nm{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.db .trk{position:relative;height:22px} .db .ax{position:absolute;top:0;bottom:0;width:1px;background:var(--axis)}
+.db .ln{position:absolute;top:10px;height:2px} .db .ln.tough{background:var(--neg)} .db .ln.easy{background:var(--pos)}
+.db .dot{position:absolute;top:6px;width:10px;height:10px;margin-left:-5px;border-radius:50%}
+.db .dot.exp{border:2px solid var(--muted);background:var(--surface)}
+.db .dot.act{background:var(--ink);box-shadow:0 0 0 2px var(--surface)}
+.db .val{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.db .scale{position:relative;height:16px;font-size:11px;color:var(--muted)} .db .scale span{position:absolute;transform:translateX(-50%)}
+.key2{display:flex;gap:16px;flex-wrap:wrap;color:var(--ink2);font-size:12px;margin-top:10px;align-items:center}
+.key2 i{display:inline-block;vertical-align:middle;margin-right:6px}
+h1{font-size:24px;margin:0 0 4px} h2{font-size:16px;margin:0 0 2px}
+.sub{color:var(--ink2);margin:0 0 14px} .cap{color:var(--muted);font-size:12px;margin:0 0 14px;max-width:760px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px} nav a{color:var(--ink2);text-decoration:none;font-size:13px;
+border:1px solid var(--axis);border-radius:999px;padding:4px 12px} nav a:hover{color:var(--ink);border-color:var(--ink2)}
+nav a.back,nav a.back:hover{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;margin:0 0 18px;scroll-margin-top:12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+.t{width:100%;min-width:760px} .t th,.t td{padding:8px 9px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap;font-size:13px}
+.t th{color:var(--muted);font-size:12px;font-weight:600;white-space:normal;vertical-align:bottom;line-height:1.25} .t td.l,.t th.l{text-align:left}
+.t small{display:block;color:var(--muted);font-size:11px}
+.num{font-weight:600}
+.pv{display:inline-block;min-width:44px;text-align:right}
+.mbar{display:inline-block;vertical-align:middle;height:8px;border-radius:0 4px 4px 0;background:var(--pos);margin-left:8px}
+.div{position:relative;display:inline-block;width:110px;height:8px;vertical-align:middle;margin-left:8px}
+.div i{position:absolute;top:0;height:8px} .div .z{left:50%;width:1px;height:12px;top:-2px;background:var(--axis)}
+.div .p{background:var(--pos);border-radius:0 4px 4px 0} .div .n{background:var(--neg);border-radius:4px 0 0 4px}
+.mv{color:var(--ink2);font-size:12px;font-weight:600} .mv.flat{color:var(--muted);font-weight:400}
+.mv.up{color:var(--up)} .mv.down{color:var(--down)}
+.grid td,.grid th{padding:6px 4px;text-align:center;font-size:12px;min-width:40px;border-radius:4px}
+.grid{border-collapse:separate;border-spacing:2px} .grid th{color:var(--muted);font-weight:600}
+.grid td.nm,.grid th.nm{text-align:left;white-space:nowrap;padding-right:10px;min-width:0}
+.grid td.own{outline:2px solid var(--ink);outline-offset:-2px}
+.legend{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-top:10px;flex-wrap:wrap}
+.legend .ramp{width:160px;height:10px;border-radius:5px}
+.note{color:var(--ink2);font-size:13px}
+#tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--border);
+border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);display:none;z-index:9;max-width:280px}
+#tip b{display:block;margin-bottom:2px}
+</style></head><body><div class=wrap>
+<h1 id=h1></h1><p class=sub id=sub></p>
+<nav id=nav></nav>
+<div class=card id=luck><h2>Luck</h2><p class=cap>Sorted luckiest to unluckiest. Luck = actual wins minus expected wins, where expected wins come from your all-play record (your score against every team, every week).</p>
+<div class=scroll><table class=t id=luckT></table></div></div>
+<div class=card id=power hidden><h2>Power rankings</h2><p class=cap id=powerCap></p>
+<div class=scroll><table class=t id=powerT></table></div></div>
+<div class=card id=odds hidden><h2>Playoff odds</h2><p class=cap id=oddsCap></p>
+<div id=oddsBody><div class=scroll><table class=t id=oddsT></table></div>
+<h2 style="margin-top:20px">Chance of each seed</h2><p class=cap>Darker = more likely. Hover a cell for the exact chance.</p>
+<div class=scroll><table class=grid id=seedT></table></div>
+<div class=legend><span>0%</span><span class=ramp style="background:linear-gradient(90deg,var(--mid),var(--pos))"></span><span>100%</span></div></div></div>
+<div class=card id=sos hidden><h2>Strength of schedule</h2>
+<h2 style="font-size:14px;margin-top:10px">Expected vs actual toughness</h2><p class=cap>Expected = your opponents' season all-play win % (how good they usually are). Actual = their all-play win % in the weeks they played you (how good they were against you). A red line means opponents played tougher than usual against you; blue means easier. Sorted by the gap.</p>
+<div class=db id=dbT></div>
+<div class=key2><span><i class="dot exp" style="position:static;display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--muted)"></i>Expected</span><span><i style="width:10px;height:10px;border-radius:50%;background:var(--ink)"></i>Actual</span><span><i style="width:18px;height:2px;background:var(--neg)"></i>Tougher than expected</span><span><i style="width:18px;height:2px;background:var(--pos)"></i>Easier than expected</span><span><i style="width:1px;height:12px;background:var(--axis)"></i>League average (.500)</span></div>
+<h2 style="font-size:14px;margin-top:22px">Wins from the schedule</h2><p class=cap>Sorted by schedule luck: your actual wins minus your average wins across every team's schedule.</p>
+<div class=scroll><table class=t id=sosT></table></div>
+<h2 style="margin-top:20px">Schedule swap</h2><p class=cap>Each row's record if they'd played the column team's schedule (same scores, different opponents). Outlined cells are each team's real schedule. Blue = more wins than they actually have, red = fewer.</p>
+<div class=scroll><table class=grid id=swapT></table></div>
+<div class=legend><span>Fewer wins</span><span class=ramp style="background:linear-gradient(90deg,var(--neg),var(--mid),var(--pos))"></span><span>More wins</span></div></div>
+</div><div id=tip></div>
+<script>
+const D = {"league": "Just the Tip", "season": 2021, "history": "../", "span": "Weeks 1\u201314", "luck": [{"name": "THE GODZTILLAS", "mgr": "Tyler", "rec": "8-6", "rank": 7, "med": "7-7", "ap": "87-123", "ap_pct": 0.414, "ap_rank": 14, "xw": 5.8, "luck": 2.2, "lw": 2, "ul": 1, "pf": 1459.2, "pa": 1498.6}, {"name": "Return of the JASS", "mgr": "Jacob", "rec": "11-3", "rank": 1, "med": "9-5", "ap": "133-77", "ap_pct": 0.633, "ap_rank": 2, "xw": 8.87, "luck": 2.13, "lw": 3, "ul": 1, "pf": 1756.6, "pa": 1440.7}, {"name": "KING Henry the VI TUDDY", "mgr": "Drew", "rec": "11-3", "rank": 2, "med": "10-4", "ap": "134-76", "ap_pct": 0.638, "ap_rank": 1, "xw": 8.93, "luck": 2.07, "lw": 3, "ul": 2, "pf": 1731.4, "pa": 1538.6}, {"name": "Kupp Dem Tittles", "mgr": "Bobby", "rec": "10-4", "rank": 3, "med": "8-6", "ap": "125-85", "ap_pct": 0.595, "ap_rank": 4, "xw": 8.33, "luck": 1.67, "lw": 2, "ul": 0, "pf": 1659.2, "pa": 1529.9}, {"name": "A Sunday Scary Terry", "mgr": "Daniel", "rec": "8-6", "rank": 6, "med": "7-7", "ap": "105-104-1", "ap_pct": 0.502, "ap_rank": 9, "xw": 7.03, "luck": 0.97, "lw": 2, "ul": 1, "pf": 1531.6, "pa": 1467.9}, {"name": "Jerry", "mgr": "John", "rec": "9-5", "rank": 4, "med": "10-4", "ap": "127-83", "ap_pct": 0.605, "ap_rank": 3, "xw": 8.47, "luck": 0.53, "lw": 3, "ul": 4, "pf": 1623.6, "pa": 1548.1}, {"name": "Kyler? I barely know her!", "mgr": "Jack", "rec": "8-6", "rank": 5, "med": "8-6", "ap": "114-96", "ap_pct": 0.543, "ap_rank": 5, "xw": 7.6, "luck": 0.4, "lw": 1, "ul": 1, "pf": 1549.0, "pa": 1490.6}, {"name": "Danny Dubs", "mgr": "Dan", "rec": "5-9", "rank": 14, "med": "3-11", "ap": "71-139", "ap_pct": 0.338, "ap_rank": 15, "xw": 4.73, "luck": 0.27, "lw": 2, "ul": 0, "pf": 1372.0, "pa": 1490.2}, {"name": "FantasyFootballTeam", "mgr": "Brian", "rec": "7-7", "rank": 8, "med": "7-7", "ap": "103-107", "ap_pct": 0.49, "ap_rank": 10, "xw": 6.87, "luck": 0.13, "lw": 1, "ul": 1, "pf": 1519.0, "pa": 1722.0}, {"name": "Baker Mayfieldeez Nuts HAH", "mgr": "Aaron", "rec": "4-10", "rank": 16, "med": "3-11", "ap": "66-144", "ap_pct": 0.314, "ap_rank": 16, "xw": 4.4, "luck": -0.4, "lw": 2, "ul": 1, "pf": 1368.1, "pa": 1529.0}, {"name": "Double Chubble", "mgr": "Chris", "rec": "6-8", "rank": 10, "med": "7-7", "ap": "107-103", "ap_pct": 0.51, "ap_rank": 8, "xw": 7.13, "luck": -1.13, "lw": 1, "ul": 2, "pf": 1525.4, "pa": 1603.6}, {"name": "Tucker? I Barely Know Her!", "mgr": "Michael", "rec": "6-8", "rank": 9, "med": "9-5", "ap": "110-99-1", "ap_pct": 0.526, "ap_rank": 6, "xw": 7.37, "luck": -1.37, "lw": 0, "ul": 3, "pf": 1567.7, "pa": 1535.8}, {"name": "Spelling Bee Champ", "mgr": "Aaron", "rec": "5-9", "rank": 12, "med": "7-7", "ap": "98-112", "ap_pct": 0.467, "ap_rank": 12, "xw": 6.53, "luck": -1.53, "lw": 2, "ul": 4, "pf": 1540.2, "pa": 1649.5}, {"name": "Velociraptors", "mgr": "Wes", "rec": "5-9", "rank": 13, "med": "6-8", "ap": "99-111", "ap_pct": 0.471, "ap_rank": 11, "xw": 6.6, "luck": -1.6, "lw": 0, "ul": 1, "pf": 1508.1, "pa": 1556.7}, {"name": "New Level of Trash", "mgr": "Liam", "rec": "4-10", "rank": 15, "med": "5-9", "ap": "92-118", "ap_pct": 0.438, "ap_rank": 13, "xw": 6.13, "luck": -2.13, "lw": 0, "ul": 1, "pf": 1458.3, "pa": 1579.5}, {"name": "Blackout Gang", "mgr": "David Giangrave", "rec": "5-9", "rank": 11, "med": "6-8", "ap": "108-102", "ap_pct": 0.514, "ap_rank": 7, "xw": 7.2, "luck": -2.2, "lw": 2, "ul": 3, "pf": 1557.2, "pa": 1545.7}], "power_weights": [50, 30, 20], "recent": 4, "power": [{"rank": 1, "move": 0, "name": "Return of the JASS", "score": 0.664, "ap_season": 0.633, "ap_recent": 0.633, "rec": "11-3"}, {"rank": 2, "move": 0, "name": "KING Henry the VI TUDDY", "score": 0.636, "ap_season": 0.638, "ap_recent": 0.533, "rec": "11-3"}, {"rank": 3, "move": 1, "name": "Jerry", "score": 0.616, "ap_season": 0.605, "ap_recent": 0.617, "rec": "9-5"}, {"rank": 4, "move": -1, "name": "Kupp Dem Tittles", "score": 0.59, "ap_season": 0.595, "ap_recent": 0.5, "rec": "10-4"}, {"rank": 5, "move": 3, "name": "Double Chubble", "score": 0.56, "ap_season": 0.51, "ap_recent": 0.733, "rec": "6-8"}, {"rank": 6, "move": 3, "name": "Tucker? I Barely Know Her!", "score": 0.539, "ap_season": 0.526, "ap_recent": 0.633, "rec": "6-8"}, {"rank": 7, "move": 4, "name": "THE GODZTILLAS", "score": 0.511, "ap_season": 0.414, "ap_recent": 0.633, "rec": "8-6"}, {"rank": 8, "move": -3, "name": "Kyler? I barely know her!", "score": 0.506, "ap_season": 0.543, "ap_recent": 0.4, "rec": "8-6"}, {"rank": 9, "move": -3, "name": "FantasyFootballTeam", "score": 0.48, "ap_season": 0.49, "ap_recent": 0.45, "rec": "7-7"}, {"rank": 10, "move": 2, "name": "Spelling Bee Champ", "score": 0.48, "ap_season": 0.467, "ap_recent": 0.583, "rec": "5-9"}, {"rank": 11, "move": -4, "name": "Blackout Gang", "score": 0.479, "ap_season": 0.514, "ap_recent": 0.5, "rec": "5-9"}, {"rank": 12, "move": -2, "name": "A Sunday Scary Terry", "score": 0.465, "ap_season": 0.502, "ap_recent": 0.333, "rec": "8-6"}, {"rank": 13, "move": 0, "name": "New Level of Trash", "score": 0.441, "ap_season": 0.438, "ap_recent": 0.55, "rec": "4-10"}, {"rank": 14, "move": 0, "name": "Velociraptors", "score": 0.412, "ap_season": 0.471, "ap_recent": 0.35, "rec": "5-9"}, {"rank": 15, "move": 1, "name": "Baker Mayfieldeez Nuts HAH", "score": 0.319, "ap_season": 0.314, "ap_recent": 0.35, "rec": "4-10"}, {"rank": 16, "move": -1, "name": "Danny Dubs", "score": 0.3, "ap_season": 0.338, "ap_recent": 0.2, "rec": "5-9"}], "sos": [{"name": "THE GODZTILLAS", "opp_ap": 0.525, "rank": 1, "act_ap": 0.438, "rank_act": 14, "gap": -0.087, "over": -5.3, "sched_w": 5.94, "act": 8.0, "luck": 2.06, "best": 8.0, "worst": 4.0}, {"name": "Return of the JASS", "opp_ap": 0.493, "rank": 10, "act_ap": 0.443, "rank_act": 13, "gap": -0.05, "over": -6.5, "sched_w": 9.0, "act": 11.0, "luck": 2.0, "best": 11.0, "worst": 7.0}, {"name": "KING Henry the VI TUDDY", "opp_ap": 0.491, "rank": 11, "act_ap": 0.486, "rank_act": 9, "gap": -0.005, "over": 1.1, "sched_w": 9.06, "act": 11.0, "luck": 1.94, "best": 12.0, "worst": 6.0}, {"name": "Kupp Dem Tittles", "opp_ap": 0.477, "rank": 15, "act_ap": 0.448, "rank_act": 12, "gap": -0.029, "over": 0.3, "sched_w": 8.44, "act": 10.0, "luck": 1.56, "best": 10.0, "worst": 6.0}, {"name": "A Sunday Scary Terry", "opp_ap": 0.509, "rank": 6, "act_ap": 0.41, "rank_act": 16, "gap": -0.1, "over": -6.5, "sched_w": 7.09, "act": 8.0, "luck": 0.91, "best": 10.0, "worst": 5.0}, {"name": "Jerry", "opp_ap": 0.504, "rank": 7, "act_ap": 0.457, "rank_act": 11, "gap": -0.047, "over": -0.2, "sched_w": 8.5, "act": 9.0, "luck": 0.5, "best": 12.0, "worst": 5.0}, {"name": "Kyler? I barely know her!", "opp_ap": 0.5, "rank": 8, "act_ap": 0.462, "rank_act": 10, "gap": -0.038, "over": -3.3, "sched_w": 7.62, "act": 8.0, "luck": 0.38, "best": 10.0, "worst": 6.0}, {"name": "Danny Dubs", "opp_ap": 0.512, "rank": 5, "act_ap": 0.424, "rank_act": 15, "gap": -0.088, "over": -4.4, "sched_w": 4.75, "act": 5.0, "luck": 0.25, "best": 7.0, "worst": 2.0}, {"name": "FantasyFootballTeam", "opp_ap": 0.499, "rank": 9, "act_ap": 0.624, "rank_act": 2, "gap": 0.125, "over": 12.7, "sched_w": 6.88, "act": 7.0, "luck": 0.12, "best": 9.0, "worst": 5.0}, {"name": "Baker Mayfieldeez Nuts HAH", "opp_ap": 0.514, "rank": 4, "act_ap": 0.519, "rank_act": 6, "gap": 0.005, "over": -2.1, "sched_w": 4.38, "act": 4.0, "luck": -0.38, "best": 7.0, "worst": 1.0}, {"name": "Double Chubble", "opp_ap": 0.488, "rank": 12, "act_ap": 0.533, "rank_act": 5, "gap": 0.046, "over": 4.1, "sched_w": 7.06, "act": 6.0, "luck": -1.06, "best": 10.0, "worst": 5.0}, {"name": "Tucker? I Barely Know Her!", "opp_ap": 0.484, "rank": 14, "act_ap": 0.5, "rank_act": 8, "gap": 0.016, "over": 1.0, "sched_w": 7.28, "act": 6.0, "luck": -1.28, "best": 9.0, "worst": 5.0}, {"name": "Spelling Bee Champ", "opp_ap": 0.485, "rank": 13, "act_ap": 0.626, "rank_act": 1, "gap": 0.141, "over": 8.5, "sched_w": 6.44, "act": 5.0, "luck": -1.44, "best": 8.0, "worst": 5.0}, {"name": "Velociraptors", "opp_ap": 0.474, "rank": 16, "act_ap": 0.567, "rank_act": 3, "gap": 0.092, "over": 2.3, "sched_w": 6.5, "act": 5.0, "luck": -1.5, "best": 8.0, "worst": 4.0}, {"name": "New Level of Trash", "opp_ap": 0.525, "rank": 2, "act_ap": 0.552, "rank_act": 4, "gap": 0.027, "over": 0.1, "sched_w": 6.0, "act": 4.0, "luck": -2.0, "best": 8.0, "worst": 4.0}, {"name": "Blackout Gang", "opp_ap": 0.519, "rank": 3, "act_ap": 0.512, "rank_act": 7, "gap": -0.007, "over": -1.8, "sched_w": 7.06, "act": 5.0, "luck": -2.06, "best": 9.0, "worst": 5.0}], "swap": {"names": ["Return of the JASS", "KING Henry the VI TUDDY", "Kupp Dem Tittles", "Jerry", "Kyler? I barely know her!", "A Sunday Scary Terry", "THE GODZTILLAS", "FantasyFootballTeam", "Tucker? I Barely Know Her!", "Double Chubble", "Blackout Gang", "Spelling Bee Champ", "Velociraptors", "Danny Dubs", "New Level of Trash", "Baker Mayfieldeez Nuts HAH"], "actual": [11.0, 11.0, 10.0, 9.0, 8.0, 8.0, 8.0, 7.0, 6.0, 6.0, 5.0, 5.0, 5.0, 5.0, 4.0, 4.0], "games": [14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14], "grid": [[11.0, 9.0, 8.0, 9.0, 9.0, 11.0, 9.0, 7.0, 9.0, 8.0, 9.0, 8.0, 10.0, 10.0, 9.0, 8.0], [10.0, 11.0, 8.0, 10.0, 10.0, 12.0, 10.0, 6.0, 9.0, 8.0, 9.0, 7.0, 8.0, 12.0, 7.0, 8.0], [9.0, 10.0, 10.0, 9.0, 9.0, 8.0, 10.0, 8.0, 9.0, 7.0, 8.0, 6.0, 7.0, 8.0, 9.0, 8.0], [8.0, 8.0, 9.0, 9.0, 9.0, 9.0, 11.0, 5.0, 8.0, 8.0, 10.0, 6.0, 7.0, 12.0, 9.0, 8.0], [8.0, 8.0, 9.0, 6.0, 8.0, 7.0, 8.0, 7.0, 8.0, 6.0, 7.0, 8.0, 6.0, 9.0, 10.0, 7.0], [7.0, 5.0, 8.0, 7.0, 8.0, 8.0, 8.0, 6.0, 8.0, 6.0, 7.0, 5.5, 6.0, 8.0, 6.0, 10.0], [6.0, 5.0, 8.0, 7.0, 6.0, 6.0, 8.0, 5.0, 7.0, 4.0, 7.0, 5.0, 5.0, 5.0, 5.0, 6.0], [7.0, 6.0, 7.0, 8.0, 7.0, 8.0, 8.0, 7.0, 6.0, 7.0, 7.0, 6.0, 5.0, 9.0, 5.0, 7.0], [8.0, 9.0, 8.0, 8.0, 7.0, 8.0, 8.0, 7.0, 6.0, 6.0, 8.5, 5.0, 8.0, 7.0, 6.0, 7.0], [7.0, 7.0, 7.0, 6.0, 9.0, 10.0, 7.0, 6.0, 8.0, 6.0, 7.0, 5.0, 7.0, 8.0, 7.0, 6.0], [9.0, 6.0, 7.0, 8.0, 9.0, 8.0, 8.0, 6.0, 6.0, 7.0, 5.0, 6.0, 7.0, 8.0, 7.0, 6.0], [6.0, 6.0, 6.0, 8.0, 8.0, 8.0, 6.0, 5.0, 8.0, 7.0, 5.0, 5.0, 6.0, 6.0, 6.0, 7.0], [5.0, 6.0, 8.0, 7.0, 4.0, 8.0, 8.0, 4.0, 7.0, 8.0, 6.0, 5.0, 5.0, 8.0, 7.0, 8.0], [7.0, 3.0, 7.0, 6.0, 4.0, 7.0, 5.0, 2.0, 5.0, 5.0, 5.0, 3.0, 5.0, 5.0, 3.0, 4.0], [6.0, 7.0, 6.0, 6.0, 7.0, 6.0, 5.0, 4.0, 6.0, 8.0, 6.0, 5.0, 5.0, 8.0, 4.0, 7.0], [6.0, 5.0, 4.0, 5.0, 5.0, 6.0, 5.0, 1.0, 3.0, 5.0, 5.0, 2.0, 3.0, 7.0, 4.0, 4.0]]}};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sg = (v, d = 2) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+const pct = x => x === 0 ? '—' : x > 0.995 ? '>99%' : x < 0.005 ? '<1%' : Math.round(x * 100) + '%';
+const tip = $('tip');
+function showTip(e, h) { tip.innerHTML = h; tip.style.display = 'block';
+  const w = tip.offsetWidth, ht = tip.offsetHeight; let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y + ht > innerHeight - 8) y = e.clientY - ht - 14;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
+const hideTip = () => tip.style.display = 'none';
+function hover(root, sel, fn) { root.querySelectorAll(sel).forEach(el => { el.onmousemove = e => showTip(e, fn(el)); el.onmouseleave = hideTip; }); }
+function divBar(v, max) { const w = Math.min(1, Math.abs(v) / (max || 1)) * 50;
+  return `<span class=div><i class=z></i><i class=${v >= 0 ? 'p' : 'n'} style="${v >= 0 ? 'left:50%' : 'left:' + (50 - w) + '%'};width:${w}%"></i></span>`; }
+function mix(color, p) { return `background:color-mix(in oklab, ${color} ${Math.round(p * 100)}%, var(--mid));color:${p > 0.78 ? '#fff' : 'var(--ink)'}`; }
+
+$('h1').textContent = D.league + (D.season ? ' ' + D.season : '') + ' — Luck Report';
+$('sub').textContent = `${D.span} · ${D.luck.length} teams`;
+const sections = [['luck', 'Luck']];
+
+// luck
+const maxL = Math.max(...D.luck.map(r => Math.abs(r.luck)));
+$('luckT').innerHTML = '<tr><th class=l>Team</th><th>Actual</th><th>vs Median</th><th>All-Play</th><th>Exp. W</th><th>Luck</th><th>Lucky W / Unlucky L</th><th>PF</th><th>PA</th></tr>'
+  + D.luck.map(r => `<tr><td class=l>${esc(r.name)}<small>${esc(r.mgr)}</small></td><td>${r.rec}<small>#${r.rank}</small></td><td>${r.med}</td>`
+  + `<td>${r.ap}<small>#${r.ap_rank} · ${r.ap_pct.toFixed(3)}</small></td><td>${r.xw.toFixed(2)}</td>`
+  + `<td><span class="num pv">${sg(r.luck)}</span>${divBar(r.luck, maxL)}</td><td>${r.lw} / ${r.ul}</td><td>${r.pf.toFixed(1)}</td><td>${r.pa.toFixed(1)}</td></tr>`).join('');
+
+// power
+if (D.power) {
+  sections.push(['power', 'Power rankings']); $('power').hidden = false;
+  const [a, b, c] = D.power_weights;
+  $('powerCap').textContent = `Score = ${a}% season all-play win % + ${b}% all-play win % over the last ${D.recent} weeks + ${c}% actual win %. Movement is versus the rankings a week ago.`;
+  const maxS = Math.max(...D.power.map(p => p.score));
+  $('powerT').innerHTML = '<tr><th class=l>Rank</th><th class=l>Team</th><th class=l>Score</th><th>Season all-play %</th><th>Last ' + D.recent + ' weeks</th><th>Record</th></tr>'
+    + D.power.map(p => `<tr><td class=l><span class=num>${p.rank}</span> <span class="mv ${p.move > 0 ? 'up' : p.move < 0 ? 'down' : 'flat'}">${p.move > 0 ? '▲' + p.move : p.move < 0 ? '▼' + (-p.move) : '–'}</span></td>`
+    + `<td class=l>${esc(p.name)}</td><td class=l>${p.score.toFixed(3)}<span class=mbar style="width:${Math.round(p.score / maxS * 140)}px"></span></td>`
+    + `<td>${p.ap_season.toFixed(3)}</td><td>${p.ap_recent.toFixed(3)}</td><td>${p.rec}</td></tr>`).join('');
+}
+
+// odds
+if (D.odds) {
+  sections.push(['odds', 'Playoff odds']); $('odds').hidden = false;
+  const O = D.odds;
+  $('oddsCap').textContent = `${O.sims.toLocaleString()} simulations of ${O.span ? O.span + ' and ' : ''}the playoffs (${O.settings}). ${O.note}`;
+  const bar = (x, max) => `<span class=mbar style="width:${Math.round(x / (max || 1) * 90)}px"></span>`;
+  const maxC = Math.max(...O.rows.map(r => r.champ));
+  $('oddsT').innerHTML = '<tr><th class=l>Team</th><th>Record</th><th>Projected</th><th class=l>Make playoffs</th><th class=l>Reach final</th><th class=l>Win title</th></tr>'
+    + O.rows.map(r => `<tr><td class=l>${esc(r.name)}</td><td>${r.rec}</td><td>${r.proj}</td>`
+    + `<td class=l><span class="num pv">${pct(r.po)}</span>${bar(r.po, 1)}</td><td class=l><span class=pv>${pct(r.final)}</span>${bar(r.final, 1)}</td>`
+    + `<td class=l><span class="num pv">${pct(r.champ)}</span>${bar(r.champ, maxC)}</td></tr>`).join('');
+  const seeds = [...Array(O.n).keys()];
+  $('seedT').innerHTML = `<tr><th class=nm>Team</th>${seeds.map(i => `<th>#${i + 1}</th>`).join('')}<th>Out</th></tr>`
+    + O.rows.map((r, ri) => `<tr><td class=nm>${esc(r.name)}</td>` + seeds.map(i => r.seeds[i] > 0
+        ? `<td data-r=${ri} data-s=${i} style="${mix('var(--pos)', r.seeds[i])}">${pct(r.seeds[i])}</td>` : '<td></td>').join('')
+      + (1 - r.po > 0.0049 ? `<td data-r=${ri} data-s=out style="${mix('var(--muted)', 1 - r.po)}">${pct(1 - r.po)}</td>` : '<td></td>') + '</tr>').join('');
+  hover($('seedT'), 'td[data-r]', el => { const r = O.rows[el.dataset.r]; const s = el.dataset.s;
+    return s === 'out' ? `<b>${esc(r.name)}</b>Misses the playoffs: ${pct(1 - r.po)}` : `<b>${esc(r.name)}</b>Seed #${+s + 1}: ${(r.seeds[s] * 100).toFixed(1)}%`; });
+} else if (D.odds_note) {
+  sections.push(['odds', 'Playoff odds']); $('odds').hidden = false;
+  $('oddsCap').textContent = D.odds_note; $('oddsBody').hidden = true;
+}
+
+// strength of schedule
+if (D.sos) {
+  sections.push(['sos', 'Strength of schedule']); $('sos').hidden = false;
+  const maxSL = Math.max(...D.sos.map(r => Math.abs(r.luck)));
+  $('sosT').innerHTML = '<tr><th class=l>Team</th><th>Expected toughness</th><th>Actual toughness</th><th>Opp. vs their avg</th><th>Actual W / avg W</th><th class=l>Schedule luck</th><th>Best / worst W</th></tr>'
+    + D.sos.map(r => `<tr><td class=l>${esc(r.name)}</td><td>${r.opp_ap.toFixed(3)}<small>#${r.rank} toughest</small></td>`
+    + `<td>${r.act_ap.toFixed(3)}<small>#${r.rank_act} toughest</small></td>`
+    + `<td>${sg(r.over, 1)} pts</td><td>${r.act} / ${r.sched_w.toFixed(2)}</td>`
+    + `<td class=l><span class="num pv">${sg(r.luck)}</span>${divBar(r.luck, maxSL)}</td><td>${r.best} / ${r.worst}</td></tr>`).join('');
+  // expected vs actual toughness dumbbells
+  const vals = D.sos.flatMap(r => [r.opp_ap, r.act_ap]).concat([0.5]);
+  const lo = Math.floor((Math.min(...vals) - 0.01) * 50) / 50, hi = Math.ceil((Math.max(...vals) + 0.01) * 50) / 50;
+  const X = v => ((v - lo) / (hi - lo) * 100).toFixed(2) + '%';
+  const byGap = [...D.sos].sort((a, b) => b.gap - a.gap);
+  let ticks = ''; for (let v = Math.ceil(lo * 20) / 20; v <= hi + 1e-9; v += 0.05) ticks += `<span style="left:${X(v)}">${v.toFixed(2).replace(/^0/, '')}</span>`;
+  $('dbT').innerHTML = byGap.map((r, i) => {
+    const a = Math.min(r.opp_ap, r.act_ap), b = Math.max(r.opp_ap, r.act_ap);
+    return `<div class=nm>${esc(r.name)}</div><div class=trk data-i=${i}><span class=ax style="left:${X(0.5)}"></span>`
+      + `<span class="ln ${r.gap >= 0 ? 'tough' : 'easy'}" style="left:${X(a)};width:calc(${X(b)} - ${X(a)})"></span>`
+      + `<span class="dot exp" style="left:${X(r.opp_ap)}"></span><span class="dot act" style="left:${X(r.act_ap)}"></span></div>`
+      + `<div class=val>${sg(r.gap, 3).replace(/(^[+\u2212])0/, '$1')} ${r.gap > 0.0005 ? 'tougher' : r.gap < -0.0005 ? 'easier' : ''}</div>`;
+  }).join('') + `<div></div><div class=scale>${ticks}</div><div></div>`;
+  hover($('dbT'), '.trk', el => { const r = byGap[el.dataset.i];
+    return `<b>${esc(r.name)}</b>Expected ${r.opp_ap.toFixed(3)} (#${r.rank} toughest)<br>Actual ${r.act_ap.toFixed(3)} (#${r.rank_act} toughest)<br>Opponents scored ${sg(r.over, 1)} pts vs their average`; });
+  const S = D.swap, n = S.names.length;
+  let maxD = 0; S.grid.forEach((row, a) => row.forEach(v => maxD = Math.max(maxD, Math.abs(v - S.actual[a]))));
+  $('swapT').innerHTML = `<tr><th class=nm>Team ↓ / schedule of →</th>${S.names.map((nm, i) => `<th title="${esc(nm)}">${i + 1}</th>`).join('')}</tr>`
+    + S.grid.map((row, a) => `<tr><td class=nm>${a + 1}. ${esc(S.names[a])}</td>` + row.map((v, b) => {
+        const d = v - S.actual[a];
+        return `<td data-a=${a} data-b=${b} class="${a === b ? 'own' : ''}" style="${mix(d >= 0 ? 'var(--pos)' : 'var(--neg)', Math.abs(d) / (maxD || 1))}">${v}</td>`;
+      }).join('') + '</tr>').join('');
+  hover($('swapT'), 'td[data-a]', el => { const a = +el.dataset.a, b = +el.dataset.b, v = S.grid[a][b], g = S.games[a];
+    return a === b ? `<b>${esc(S.names[a])}</b>Their real schedule: ${v}–${g - v}`
+      : `<b>${esc(S.names[a])}</b>with ${esc(S.names[b])}’s schedule: ${v}–${g - v}<br>Actual: ${S.actual[a]}–${g - S.actual[a]} (${sg(v - S.actual[a], 1).replace('.0', '')})`; });
+}
+$('nav').innerHTML = (D.history ? `<a class=back href="${D.history}">← All seasons</a>` : '') + sections.map(([id, label]) => `<a href="#${id}">${label}</a>`).join('');
+</script></body></html>

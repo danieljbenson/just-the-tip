@@ -1,0 +1,220 @@
+<!doctype html><html><head><meta charset=utf-8><meta name=robots content="noindex">
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Just the Tip Luck History</title>
+<style>
+:root{--page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;--grid:#e1e0d9;
+--axis:#c3c2b7;--border:rgba(11,11,11,.10);--pos:#2a78d6;--neg:#e34948;--mid:#f0efec;--other:#898781}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--page:#0d0d0d;--surface:#1a1a19;--ink:#f0efec;
+--ink2:#c3c2b7;--grid:#2c2c2a;--axis:#383835;--border:rgba(255,255,255,.10);--pos:#3987e5;--neg:#e66767;--mid:#383835}}
+:root[data-theme=dark]{--page:#0d0d0d;--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--grid:#2c2c2a;
+--axis:#383835;--border:rgba(255,255,255,.10);--pos:#3987e5;--neg:#e66767;--mid:#383835}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 -apple-system,system-ui,sans-serif;padding:28px 16px 48px}
+.wrap{max-width:1040px;margin:auto}
+h1{font-size:24px;margin:0 0 4px} h2{font-size:16px;margin:0 0 2px}
+.sub{color:var(--ink2);margin:0 0 14px} .cap{color:var(--muted);font-size:12px;margin:0 0 14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;margin:0 0 18px}
+.headline{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 18px}
+.stat{flex:1 1 160px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.stat .k{color:var(--ink2);font-size:12px} .stat .v{font-size:20px;font-weight:600;margin:2px 0}
+.stat .d{color:var(--muted);font-size:12px}
+nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 18px;color:var(--muted);font-size:12px}
+nav a{color:var(--ink2);text-decoration:none;font-size:13px;border:1px solid var(--axis);border-radius:999px;padding:4px 12px}
+nav a:hover{color:var(--ink);border-color:var(--ink2)}
+.heat th a{color:var(--ink2);text-underline-offset:3px} .heat th a:hover{color:var(--ink)}
+svg a text{fill:var(--ink2);text-decoration:underline} svg a:hover text{fill:var(--ink)}
+/* all-time bars */
+.bars{display:grid;grid-template-columns:minmax(110px,max-content) 1fr;gap:6px 12px;align-items:center}
+.bars .nm{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.track{position:relative;height:22px} .track .zero{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--axis)}
+.track .bar{position:absolute;top:5px;height:12px} .bar.pos{background:var(--pos);border-radius:0 4px 4px 0}
+.bar.neg{background:var(--neg);border-radius:4px 0 0 4px}
+.track .val{position:absolute;top:2px;font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+/* heatmap */
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:2px;font-variant-numeric:tabular-nums}
+.heat td,.heat th{padding:7px 8px;text-align:center;font-size:12px;min-width:56px;border-radius:4px}
+.heat th{color:var(--muted);font-weight:600} .heat td.nm,.heat th.nm{text-align:left;min-width:150px;white-space:nowrap;padding-left:0}
+.heat td.cell{cursor:default} .heat td.empty{color:var(--muted)}
+.heat td.tot{font-weight:600}
+.legend{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-top:10px}
+.legend .ramp{width:180px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--neg),var(--mid),var(--pos))}
+/* line chart */
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+select,.seg button{font:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--axis);border-radius:8px;padding:6px 10px}
+.seg{display:inline-flex} .seg button{border-radius:0;cursor:pointer} .seg button:first-child{border-radius:8px 0 0 8px}
+.seg button:last-child{border-radius:0 8px 8px 0;border-left:0} .seg button[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+svg text{fill:var(--muted);font-size:11px}
+.key{display:flex;gap:16px;color:var(--ink2);font-size:12px;margin-top:6px}
+.key i{display:inline-block;width:18px;height:2px;vertical-align:middle;margin-right:6px}
+/* records table */
+.rec th,.rec td{padding:8px 10px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap;font-size:13px}
+.rec th{color:var(--muted);font-size:12px;font-weight:600} .rec td:first-child,.rec th:first-child{text-align:left}
+.rec{border-spacing:0;width:100%;min-width:760px} .rec small{display:block;color:var(--muted);font-size:11px}
+#tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--border);
+border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);display:none;z-index:9;max-width:260px}
+#tip b{display:block;margin-bottom:2px} #tip .r{color:var(--ink2)}
+</style></head><body><div class=wrap>
+<h1 id=h1></h1><p class=sub id=sub></p>
+<nav id=seasons aria-label="Season reports" hidden></nav>
+<div class=headline id=headline></div>
+
+<div class=card><h2>All-time luck</h2>
+<p class=cap>Actual wins minus expected wins, summed over every season. Right of the line = won more than their scores deserved.</p>
+<div class=bars id=bars></div></div>
+
+<div class=card><h2>Luck by season</h2>
+<p class=cap>Each cell is one manager's luck that season. Hover a cell for the records behind it, or click a year for that season's full report.</p>
+<div class=scroll><table class=heat id=heat></table></div>
+<div class=legend><span>Unlucky</span><span class=ramp></span><span>Lucky</span></div></div>
+
+<div class=card><h2 id=lineTitle>Luck over time</h2>
+<p class=cap>Pick a manager, or click any gray line. Gray lines are everyone else, for context.</p>
+<div class=controls><select id=pick aria-label="Manager"></select>
+<span class=seg role=group aria-label="Mode"><button id=mSeason aria-pressed=true>Per season</button><button id=mCum aria-pressed=false>Cumulative</button></span></div>
+<svg id=line viewBox="0 0 800 300" width=100% role=img aria-label="Luck by season line chart"></svg>
+<div class=key><span><i style="background:var(--pos)"></i><span id=keyName></span></span><span><i style="background:var(--other);opacity:.5"></i>Other managers</span></div></div>
+
+<div class=card><h2>All-time records</h2><p class=cap>Regular season only. All-play = your score against every team, every week. Schedule luck = actual wins minus average wins across every team's schedule, summed over seasons.</p>
+<div class=scroll><table class=rec id=rec></table></div></div>
+</div><div id=tip></div>
+<script>
+const D = {"league": "Just the Tip", "years": [2020, 2021, 2022, 2023, 2024, 2025, 2026], "links": {"2020": "2020/", "2021": "2021/", "2022": "2022/", "2023": "2023/", "2024": "2024/", "2025": "2025/", "2026": "2026/"}, "managers": [{"name": "Bobby", "team": "London Bridge", "luck": 6.05, "seasons": {"2020": {"luck": 0.53, "team": "Show Me Them TDs", "rec": "7-6", "med": "6-7", "ap": "97-98", "xw": 6.47, "pf": 1416.6, "sched": 0.5}, "2021": {"luck": 1.67, "team": "Kupp Dem Tittles", "rec": "10-4", "med": "8-6", "ap": "125-85", "xw": 8.33, "pf": 1659.2, "sched": 1.56}, "2022": {"luck": 1.87, "team": "Kupp Dem Tittles", "rec": "8-5-1", "med": "7-7", "ap": "99-110-1", "xw": 6.63, "pf": 1512.2, "sched": 1.75}, "2023": {"luck": 1.07, "team": "Raheem That Dick in My Bussy", "rec": "10-4", "med": "10-4", "ap": "134-76", "xw": 8.93, "pf": 1624.5, "sched": 1.0}, "2024": {"luck": 0.27, "team": "All About That Bass", "rec": "5-9", "med": "4-10", "ap": "71-139", "xw": 4.73, "pf": 1384.6, "sched": 0.25}, "2025": {"luck": 2.58, "team": "Purdy Pwease", "rec": "11-3", "med": "11-3", "ap": "109-72-1", "xw": 8.42, "pf": 1672.9, "sched": 2.39}, "2026": {"luck": -1.92, "team": "London Bridge", "rec": "5-8", "med": "7-6", "ap": "90-79", "xw": 6.92, "pf": 1527.8, "sched": -1.79}}, "n": 7, "rec": "56-39-1", "med": "53-43", "ap": "725-659-2", "ap_pct": 0.524, "xw": 50.45, "per": 0.86, "lw": 11, "ul": 8, "sched": 5.67, "pf": 10797.8}, {"name": "Tyler", "team": "THE GODZTILLAS", "luck": 3.8, "seasons": {"2020": {"luck": 1.47, "team": "Tillas CTF Defense", "rec": "10-3", "med": "9-4", "ap": "128-67", "xw": 8.53, "pf": 1545.8, "sched": 1.38}, "2021": {"luck": 2.2, "team": "THE GODZTILLAS", "rec": "8-6", "med": "7-7", "ap": "87-123", "xw": 5.8, "pf": 1459.2, "sched": 2.06}, "2022": {"luck": -1.53, "team": "THE GODZTILLAS", "rec": "8-6", "med": "11-3", "ap": "143-67", "xw": 9.53, "pf": 1708.4, "sched": -1.44}, "2023": {"luck": 1.4, "team": "THE GODZTILLAS", "rec": "7-7", "med": "4-10", "ap": "84-126", "xw": 5.6, "pf": 1405.7, "sched": 1.31}, "2024": {"luck": -0.73, "team": "THE GODZTILLAS", "rec": "7-7", "med": "7-7", "ap": "116-94", "xw": 7.73, "pf": 1586.9, "sched": -0.69}, "2025": {"luck": 0.46, "team": "THE GODZTILLAS", "rec": "8-6", "med": "6-8", "ap": "98-84", "xw": 7.54, "pf": 1582.0, "sched": 0.43}, "2026": {"luck": 0.54, "team": "THE GODZTILLAS", "rec": "9-4", "med": "9-4", "ap": "110-59", "xw": 8.46, "pf": 1683.0, "sched": 0.5}}, "n": 7, "rec": "57-39", "med": "53-43", "ap": "766-620", "ap_pct": 0.553, "xw": 53.2, "per": 0.54, "lw": 10, "ul": 6, "sched": 3.55, "pf": 10971.1}, {"name": "Connor", "team": "Sad Saquon Noises", "luck": 3.09, "seasons": {"2024": {"luck": 1.67, "team": "Brock Purdy is dead to me", "rec": "10-4", "med": "9-5", "ap": "125-85", "xw": 8.33, "pf": 1639.4, "sched": 1.56}, "2025": {"luck": 1.19, "team": "Bouncin off my Boutte cheeks", "rec": "10-4", "med": "9-5", "ap": "114-67-1", "xw": 8.81, "pf": 1714.4, "sched": 1.11}, "2026": {"luck": 0.23, "team": "Sad Saquon Noises", "rec": "7-6", "med": "7-6", "ap": "88-81", "xw": 6.77, "pf": 1443.8, "sched": 0.21}}, "n": 3, "rec": "27-14", "med": "25-16", "ap": "327-233-1", "ap_pct": 0.584, "xw": 23.91, "per": 1.03, "lw": 5, "ul": 3, "sched": 2.88, "pf": 4797.6}, {"name": "Chris", "team": "Badteams Chugs", "luck": 3.07, "seasons": {"2020": {"luck": 2.2, "team": "God Tier Impostor", "rec": "11-2", "med": "9-4", "ap": "132-63", "xw": 8.8, "pf": 1643.1, "sched": 2.06}, "2021": {"luck": -1.13, "team": "Double Chubble", "rec": "6-8", "med": "7-7", "ap": "107-103", "xw": 7.13, "pf": 1525.4, "sched": -1.06}, "2022": {"luck": 0.53, "team": "SoFi Stadium Schmekelers", "rec": "7-7", "med": "7-7", "ap": "97-113", "xw": 6.47, "pf": 1484.4, "sched": 0.5}, "2023": {"luck": 1.93, "team": "Swift Kick in the Diggs", "rec": "12-2", "med": "12-2", "ap": "151-59", "xw": 10.07, "pf": 1751.8, "sched": 1.81}, "2024": {"luck": -0.47, "team": "Badteams Chugs", "rec": "4-10", "med": "4-10", "ap": "67-143", "xw": 4.47, "pf": 1384.1, "sched": -0.44}}, "n": 5, "rec": "40-29", "med": "39-30", "ap": "554-481", "ap_pct": 0.535, "xw": 36.93, "per": 0.61, "lw": 6, "ul": 5, "sched": 2.88, "pf": 7788.8}, {"name": "Wes", "team": "Lamb and Rice Made with Love", "luck": 2.73, "seasons": {"2020": {"luck": -0.6, "team": "Velociraptors", "rec": "2-11", "med": "1-12", "ap": "39-156", "xw": 2.6, "pf": 1142.8, "sched": -0.56}, "2021": {"luck": -1.6, "team": "Velociraptors", "rec": "5-9", "med": "6-8", "ap": "99-111", "xw": 6.6, "pf": 1508.1, "sched": -1.5}, "2022": {"luck": 3.07, "team": "Velociraptors", "rec": "10-4", "med": "7-7", "ap": "104-106", "xw": 6.93, "pf": 1501.9, "sched": 2.88}, "2023": {"luck": -0.87, "team": "Velociraptors", "rec": "7-7", "med": "10-4", "ap": "118-92", "xw": 7.87, "pf": 1591.0, "sched": -0.81}, "2024": {"luck": 2.27, "team": "The Real Slim Joey", "rec": "11-3", "med": "9-5", "ap": "131-79", "xw": 8.73, "pf": 1677.2, "sched": 2.12}, "2025": {"luck": -0.77, "team": "Turn Your Head & Goff", "rec": "6-8", "med": "8-6", "ap": "88-94", "xw": 6.77, "pf": 1541.7, "sched": -0.71}, "2026": {"luck": 1.23, "team": "Lamb and Rice Made with Love", "rec": "8-5", "med": "7-6", "ap": "88-81", "xw": 6.77, "pf": 1525.9, "sched": 1.14}}, "n": 7, "rec": "49-47", "med": "48-48", "ap": "667-719", "ap_pct": 0.481, "xw": 46.27, "per": 0.39, "lw": 12, "ul": 11, "sched": 2.55, "pf": 10488.7}, {"name": "Jacob", "team": "We are so ass", "luck": 2.03, "seasons": {"2020": {"luck": 1.07, "team": "Se\u00f1or JASS", "rec": "10-3", "med": "10-3", "ap": "134-61", "xw": 8.93, "pf": 1635.9, "sched": 1.0}, "2021": {"luck": 2.13, "team": "Return of the JASS", "rec": "11-3", "med": "9-5", "ap": "133-77", "xw": 8.87, "pf": 1756.6, "sched": 2.0}, "2022": {"luck": 0.0, "team": "Someone help me", "rec": "7-7", "med": "8-6", "ap": "105-105", "xw": 7.0, "pf": 1551.8, "sched": 0.0}, "2023": {"luck": 0.13, "team": "Sutton Deez Nutz", "rec": "7-7", "med": "7-7", "ap": "103-107", "xw": 6.87, "pf": 1520.7, "sched": 0.12}, "2024": {"luck": 1.0, "team": "Like A Good Naber", "rec": "8-6", "med": "8-6", "ap": "105-105", "xw": 7.0, "pf": 1520.8, "sched": 0.94}, "2025": {"luck": -1.0, "team": "Season Ending Injury Factory", "rec": "7-7", "med": "8-6", "ap": "104-78", "xw": 8.0, "pf": 1629.7, "sched": -0.93}, "2026": {"luck": -1.31, "team": "We are so ass", "rec": "4-9", "med": "7-6", "ap": "69-100", "xw": 5.31, "pf": 1353.3, "sched": -1.21}}, "n": 7, "rec": "54-42", "med": "57-39", "ap": "753-633", "ap_pct": 0.543, "xw": 51.97, "per": 0.29, "lw": 10, "ul": 13, "sched": 1.92, "pf": 10968.8}, {"name": "Jack", "team": "Every Little Bit Helps", "luck": 1.95, "seasons": {"2020": {"luck": 1.8, "team": "THEY LIMIT MY TEAM N", "rec": "9-4", "med": "7-6", "ap": "108-87", "xw": 7.2, "pf": 1497.0, "sched": 1.69}, "2021": {"luck": 0.4, "team": "Kyler? I barely know her!", "rec": "8-6", "med": "8-6", "ap": "114-96", "xw": 7.6, "pf": 1549.0, "sched": 0.38}, "2022": {"luck": 1.6, "team": "If you can't kumina Kamara", "rec": "8-6", "med": "5-9", "ap": "96-114", "xw": 6.4, "pf": 1462.8, "sched": 1.5}, "2023": {"luck": 0.4, "team": "Autoshafted", "rec": "6-8", "med": "5-9", "ap": "84-126", "xw": 5.6, "pf": 1447.8, "sched": 0.38}, "2024": {"luck": -0.4, "team": "Autoshafted", "rec": "5-9", "med": "4-10", "ap": "81-129", "xw": 5.4, "pf": 1449.5, "sched": -0.38}, "2025": {"luck": -0.69, "team": "Survey Monkey", "rec": "7-7", "med": "9-5", "ap": "100-82", "xw": 7.69, "pf": 1609.3, "sched": -0.64}, "2026": {"luck": -1.15, "team": "Every Little Bit Helps", "rec": "4-9", "med": "5-8", "ap": "67-102", "xw": 5.15, "pf": 1365.6, "sched": -1.07}}, "n": 7, "rec": "47-49", "med": "43-53", "ap": "650-736", "ap_pct": 0.469, "xw": 45.05, "per": 0.28, "lw": 13, "ul": 9, "sched": 1.85, "pf": 10381.1}, {"name": "Brian", "team": "You Like That", "luck": 1.17, "seasons": {"2020": {"luck": 1.47, "team": "FantasyFootballTeam", "rec": "6-7", "med": "4-9", "ap": "68-127", "xw": 4.53, "pf": 1301.3, "sched": 1.38}, "2021": {"luck": 0.13, "team": "FantasyFootballTeam", "rec": "7-7", "med": "7-7", "ap": "103-107", "xw": 6.87, "pf": 1519.0, "sched": 0.12}, "2022": {"luck": 0.33, "team": "MGH Sports Medicine Unit", "rec": "8-6", "med": "6-8", "ap": "115-95", "xw": 7.67, "pf": 1570.1, "sched": 0.31}, "2023": {"luck": -0.67, "team": "MGH Sports Medicine Unit", "rec": "5-9", "med": "5-9", "ap": "85-125", "xw": 5.67, "pf": 1379.3, "sched": -0.62}, "2024": {"luck": -0.1, "team": "You Like That", "rec": "9-5", "med": "11-3", "ap": "136-73-1", "xw": 9.1, "pf": 1686.5, "sched": -0.09}}, "n": 5, "rec": "35-34", "med": "33-36", "ap": "507-527-1", "ap_pct": 0.49, "xw": 33.83, "per": 0.23, "lw": 6, "ul": 4, "sched": 1.09, "pf": 7456.2}, {"name": "Daniel", "team": "Jaxon Your Face", "luck": -0.44, "seasons": {"2020": {"luck": 0.93, "team": "Saquon Memorial Team", "rec": "7-6", "med": "6-7", "ap": "91-104", "xw": 6.07, "pf": 1451.1, "sched": 0.88}, "2021": {"luck": 0.97, "team": "A Sunday Scary Terry", "rec": "8-6", "med": "7-7", "ap": "105-104-1", "xw": 7.03, "pf": 1531.6, "sched": 0.91}, "2022": {"luck": -0.27, "team": "Running up that Hill", "rec": "7-7", "med": "10-4", "ap": "109-101", "xw": 7.27, "pf": 1524.9, "sched": -0.25}, "2023": {"luck": -1.27, "team": "Broken Toys", "rec": "5-9", "med": "6-8", "ap": "94-116", "xw": 6.27, "pf": 1424.6, "sched": -1.19}, "2024": {"luck": -0.27, "team": "Wasted Talent", "rec": "9-5", "med": "10-4", "ap": "139-71", "xw": 9.27, "pf": 1791.5, "sched": -0.25}, "2025": {"luck": 0.0, "team": "Wasted Talent", "rec": "6-8", "med": "5-9", "ap": "78-104", "xw": 6.0, "pf": 1482.4, "sched": 0.0}, "2026": {"luck": -0.54, "team": "Jaxon Your Face", "rec": "8-5", "med": "10-3", "ap": "111-58", "xw": 8.54, "pf": 1669.6, "sched": -0.5}}, "n": 7, "rec": "50-46", "med": "54-42", "ap": "727-658-1", "ap_pct": 0.525, "xw": 50.44, "per": -0.06, "lw": 9, "ul": 13, "sched": -0.41, "pf": 10875.8}, {"name": "Luke", "team": "Josh Jacobs Jingleheimer Shmit", "luck": -0.54, "seasons": {"2025": {"luck": -1.38, "team": "Captain Francesco Schettino", "rec": "4-10", "med": "4-10", "ap": "70-112", "xw": 5.38, "pf": 1455.0, "sched": -1.29}, "2026": {"luck": 0.85, "team": "Josh Jacobs Jingleheimer Shmit", "rec": "7-6", "med": "6-7", "ap": "80-89", "xw": 6.15, "pf": 1404.7, "sched": 0.79}}, "n": 2, "rec": "11-16", "med": "10-17", "ap": "150-201", "ap_pct": 0.427, "xw": 11.54, "per": -0.27, "lw": 3, "ul": 2, "sched": -0.5, "pf": 2859.8}, {"name": "John", "team": "Jerry", "luck": -0.79, "seasons": {"2020": {"luck": 1.27, "team": "Jerry", "rec": "8-5", "med": "6-7", "ap": "101-94", "xw": 6.73, "pf": 1473.4, "sched": 1.19}, "2021": {"luck": 0.53, "team": "Jerry", "rec": "9-5", "med": "10-4", "ap": "127-83", "xw": 8.47, "pf": 1623.6, "sched": 0.5}, "2022": {"luck": -1.73, "team": "Jerry", "rec": "5-9", "med": "6-8", "ap": "101-109", "xw": 6.73, "pf": 1515.9, "sched": -1.62}, "2023": {"luck": -0.13, "team": "Jerry", "rec": "7-7", "med": "7-7", "ap": "107-103", "xw": 7.13, "pf": 1532.9, "sched": -0.12}, "2024": {"luck": -0.27, "team": "Jerry", "rec": "8-6", "med": "8-6", "ap": "124-86", "xw": 8.27, "pf": 1626.6, "sched": -0.25}, "2025": {"luck": -0.92, "team": "Jerry", "rec": "8-6", "med": "10-4", "ap": "116-66", "xw": 8.92, "pf": 1709.3, "sched": -0.86}, "2026": {"luck": 0.46, "team": "Jerry", "rec": "4-9", "med": "2-11", "ap": "46-123", "xw": 3.54, "pf": 1200.3, "sched": 0.43}}, "n": 7, "rec": "49-47", "med": "49-47", "ap": "722-664", "ap_pct": 0.521, "xw": 49.79, "per": -0.11, "lw": 15, "ul": 15, "sched": -0.74, "pf": 10682.0}, {"name": "Aaron (What Hurts The Most BloodClot)", "team": "What Hurts The Most BloodClot", "luck": -0.86, "seasons": {"2020": {"luck": -1.4, "team": "McGuinness Brewery", "rec": "6-7", "med": "8-5", "ap": "111-84", "xw": 7.4, "pf": 1543.4, "sched": -1.31}, "2021": {"luck": -0.4, "team": "Baker Mayfieldeez Nuts HAH", "rec": "4-10", "med": "3-11", "ap": "66-144", "xw": 4.4, "pf": 1368.1, "sched": -0.38}, "2022": {"luck": 1.93, "team": "Dalvin And The Titmunks", "rec": "13-1", "med": "11-3", "ap": "166-44", "xw": 11.07, "pf": 1771.1, "sched": 1.81}, "2023": {"luck": -3.07, "team": "Jalen And The Titmunks", "rec": "5-9", "med": "9-5", "ap": "121-89", "xw": 8.07, "pf": 1630.7, "sched": -2.88}, "2024": {"luck": 0.53, "team": "Saquon My Face", "rec": "5-9", "med": "5-9", "ap": "67-143", "xw": 4.47, "pf": 1343.8, "sched": 0.5}, "2025": {"luck": 1.69, "team": "Saquon My Chase", "rec": "10-4", "med": "8-6", "ap": "108-74", "xw": 8.31, "pf": 1690.2, "sched": 1.57}, "2026": {"luck": -0.15, "team": "What Hurts The Most BloodClot", "rec": "5-8", "med": "6-7", "ap": "67-102", "xw": 5.15, "pf": 1430.2, "sched": -0.14}}, "n": 7, "rec": "48-48", "med": "50-46", "ap": "706-680", "ap_pct": 0.509, "xw": 48.86, "per": -0.12, "lw": 10, "ul": 12, "sched": -0.82, "pf": 10777.5}, {"name": "KiJana", "team": "Biden Bike Rides", "luck": -1.07, "seasons": {"2022": {"luck": 0.13, "team": "Biden Bike Rides", "rec": "8-6", "med": "6-8", "ap": "118-92", "xw": 7.87, "pf": 1585.3, "sched": 0.12}, "2023": {"luck": -1.2, "team": "Biden Bike Rides", "rec": "5-9", "med": "6-8", "ap": "93-117", "xw": 6.2, "pf": 1422.8, "sched": -1.12}}, "n": 2, "rec": "13-15", "med": "12-16", "ap": "211-209", "ap_pct": 0.502, "xw": 14.07, "per": -0.53, "lw": 4, "ul": 3, "sched": -1.0, "pf": 3008.1}, {"name": "Drew", "team": "the KING's COURT", "luck": -1.17, "seasons": {"2020": {"luck": -0.87, "team": "DRAMA King", "rec": "5-8", "med": "7-6", "ap": "88-107", "xw": 5.87, "pf": 1386.1, "sched": -0.81}, "2021": {"luck": 2.07, "team": "KING Henry the VI TUDDY", "rec": "11-3", "med": "10-4", "ap": "134-76", "xw": 8.93, "pf": 1731.4, "sched": 1.94}, "2022": {"luck": -1.7, "team": "The KING'S men", "rec": "2-12", "med": "3-11", "ap": "55-154-1", "xw": 3.7, "pf": 1267.4, "sched": -1.59}, "2023": {"luck": 1.87, "team": "contract holdout KING", "rec": "8-6", "med": "5-9", "ap": "92-118", "xw": 6.13, "pf": 1457.4, "sched": 1.75}, "2024": {"luck": -3.23, "team": "da KING", "rec": "3-11", "med": "5-9", "ap": "93-116-1", "xw": 6.23, "pf": 1486.0, "sched": -3.03}, "2025": {"luck": -0.31, "team": "elderly KING", "rec": "6-8", "med": "5-9", "ap": "82-100", "xw": 6.31, "pf": 1574.3, "sched": -0.29}, "2026": {"luck": 1.0, "team": "the KING's COURT", "rec": "8-5", "med": "6-7", "ap": "91-78", "xw": 7.0, "pf": 1533.2, "sched": 0.93}}, "n": 7, "rec": "43-53", "med": "41-55", "ap": "635-749-2", "ap_pct": 0.459, "xw": 44.17, "per": -0.17, "lw": 13, "ul": 11, "sched": -1.11, "pf": 10435.8}, {"name": "Liam", "team": "Polar Plunge Candidate", "luck": -2.6, "seasons": {"2020": {"luck": 0.2, "team": "New Level of Trash", "rec": "4-9", "med": "3-10", "ap": "57-138", "xw": 3.8, "pf": 1258.5, "sched": 0.19}, "2021": {"luck": -2.13, "team": "New Level of Trash", "rec": "4-10", "med": "5-9", "ap": "92-118", "xw": 6.13, "pf": 1458.3, "sched": -2.0}, "2023": {"luck": -0.53, "team": "Polar Plunge Candidate", "rec": "7-7", "med": "7-7", "ap": "113-97", "xw": 7.53, "pf": 1538.1, "sched": -0.5}, "2024": {"luck": -0.13, "team": "Polar Plunge Candidate", "rec": "8-6", "med": "8-6", "ap": "122-88", "xw": 8.13, "pf": 1634.9, "sched": -0.12}}, "n": 4, "rec": "23-32", "med": "23-32", "ap": "384-441", "ap_pct": 0.465, "xw": 25.6, "per": -0.65, "lw": 5, "ul": 5, "sched": -2.44, "pf": 5889.8}, {"name": "Aaron (Spelling Bee Champ)", "team": "Spelling Bee Champ", "luck": -2.71, "seasons": {"2020": {"luck": -1.8, "team": "Spelling Bee Champ", "rec": "5-8", "med": "6-7", "ap": "102-93", "xw": 6.8, "pf": 1508.7, "sched": -1.69}, "2021": {"luck": -1.53, "team": "Spelling Bee Champ", "rec": "5-9", "med": "7-7", "ap": "98-112", "xw": 6.53, "pf": 1540.2, "sched": -1.44}, "2022": {"luck": -0.33, "team": "Spelling Bee Champ", "rec": "5-8-1", "med": "4-10", "ap": "87-122-1", "xw": 5.83, "pf": 1428.3, "sched": -0.31}, "2023": {"luck": -0.73, "team": "Spelling Bee Champ", "rec": "7-7", "med": "7-7", "ap": "116-94", "xw": 7.73, "pf": 1591.3, "sched": -0.69}, "2024": {"luck": -0.47, "team": "Spelling Bee Champ", "rec": "5-9", "med": "4-10", "ap": "82-128", "xw": 5.47, "pf": 1450.2, "sched": -0.44}, "2025": {"luck": 0.54, "team": "Madison BEER\u2019S CANS", "rec": "3-11", "med": "1-13", "ap": "32-150", "xw": 2.46, "pf": 1288.4, "sched": 0.5}, "2026": {"luck": 1.62, "team": "Spelling Bee Champ", "rec": "8-5", "med": "4-9", "ap": "83-86", "xw": 6.38, "pf": 1473.9, "sched": 1.5}}, "n": 7, "rec": "38-57-1", "med": "33-63", "ap": "600-785-1", "ap_pct": 0.433, "xw": 41.21, "per": -0.39, "lw": 15, "ul": 10, "sched": -2.56, "pf": 10281.1}, {"name": "Dan", "team": "Danny Dubs", "luck": -3.08, "seasons": {"2020": {"luck": -3.4, "team": "Danny Dubs", "rec": "2-11", "med": "6-7", "ap": "81-114", "xw": 5.4, "pf": 1345.1, "sched": -3.19}, "2021": {"luck": 0.27, "team": "Danny Dubs", "rec": "5-9", "med": "3-11", "ap": "71-139", "xw": 4.73, "pf": 1372.0, "sched": 0.25}, "2022": {"luck": -0.57, "team": "Danny Dubs", "rec": "5-9", "med": "6-8", "ap": "83-126-1", "xw": 5.57, "pf": 1481.3, "sched": -0.53}, "2023": {"luck": -0.6, "team": "Danny Dubs", "rec": "6-8", "med": "6-8", "ap": "99-111", "xw": 6.6, "pf": 1484.1, "sched": -0.56}, "2024": {"luck": 1.6, "team": "Danny Dubs", "rec": "8-6", "med": "7-7", "ap": "96-114", "xw": 6.4, "pf": 1479.2, "sched": 1.5}, "2025": {"luck": -0.77, "team": "LaPorta Potty", "rec": "5-9", "med": "6-8", "ap": "75-107", "xw": 5.77, "pf": 1464.8, "sched": -0.71}, "2026": {"luck": 0.38, "team": "Danny Dubs", "rec": "8-5", "med": "7-6", "ap": "99-70", "xw": 7.62, "pf": 1624.9, "sched": 0.36}}, "n": 7, "rec": "39-57", "med": "41-55", "ap": "604-781-1", "ap_pct": 0.436, "xw": 42.08, "per": -0.44, "lw": 9, "ul": 11, "sched": -2.89, "pf": 10251.4}, {"name": "David Giangrave", "team": "Blackout Gang", "luck": -3.67, "seasons": {"2020": {"luck": -1.07, "team": "Blackout Gang", "rec": "5-8", "med": "6-7", "ap": "91-104", "xw": 6.07, "pf": 1379.9, "sched": -1.0}, "2021": {"luck": -2.2, "team": "Blackout Gang", "rec": "5-9", "med": "6-8", "ap": "108-102", "xw": 7.2, "pf": 1557.2, "sched": -2.06}, "2022": {"luck": -0.4, "team": "Blackout Gang", "rec": "7-7", "med": "7-7", "ap": "111-99", "xw": 7.4, "pf": 1546.7, "sched": -0.38}}, "n": 3, "rec": "17-24", "med": "19-22", "ap": "310-305", "ap_pct": 0.504, "xw": 20.67, "per": -1.22, "lw": 5, "ul": 7, "sched": -3.44, "pf": 4483.7}, {"name": "Michael", "team": "2001 A Space Travisty", "luck": -6.95, "seasons": {"2020": {"luck": -1.8, "team": "In Arthur We Trust", "rec": "7-6", "med": "10-3", "ap": "132-63", "xw": 8.8, "pf": 1641.3, "sched": -1.69}, "2021": {"luck": -1.37, "team": "Tucker? I Barely Know Her!", "rec": "6-8", "med": "9-5", "ap": "110-99-1", "xw": 7.37, "pf": 1567.7, "sched": -1.28}, "2022": {"luck": -2.93, "team": "Gargle my Lamarbles", "rec": "3-11", "med": "8-6", "ap": "89-121", "xw": 5.93, "pf": 1396.0, "sched": -2.75}, "2023": {"luck": 2.27, "team": "The Olave Garden", "rec": "8-6", "med": "6-8", "ap": "86-124", "xw": 5.73, "pf": 1436.0, "sched": 2.12}, "2024": {"luck": -1.27, "team": "Easy Breecey Beautiful", "rec": "7-7", "med": "9-5", "ap": "124-86", "xw": 8.27, "pf": 1655.4, "sched": -1.19}, "2025": {"luck": -0.62, "team": "Sutton Deez LUTZ", "rec": "7-7", "med": "8-6", "ap": "99-83", "xw": 7.62, "pf": 1610.9, "sched": -0.57}, "2026": {"luck": -1.23, "team": "2001 A Space Travisty", "rec": "6-7", "med": "8-5", "ap": "94-75", "xw": 7.23, "pf": 1518.1, "sched": -1.14}}, "n": 7, "rec": "44-52", "med": "58-38", "ap": "734-651-1", "ap_pct": 0.53, "xw": 50.95, "per": -0.99, "lw": 9, "ul": 23, "sched": -6.5, "pf": 10825.4}]};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2);
+const tip = $('tip');
+function showTip(e, html) { tip.innerHTML = html; tip.style.display = 'block'; moveTip(e); }
+function moveTip(e) {
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+const hideTip = () => tip.style.display = 'none';
+function seasonTip(m, y) {
+  const s = m.seasons[y];
+  return `<b>${esc(m.name)} · ${y}</b><span class=r>${esc(s.team)}</span><br>Luck ${sg(s.luck)}<br>`
+       + `Actual ${s.rec} · vs median ${s.med}<br>All-play ${s.ap} · expected W ${s.xw}<br>Schedule luck ${sg(s.sched)}`;
+}
+
+const Y = D.years, M = D.managers;
+$('h1').textContent = D.league + ' — Luck History';
+$('sub').textContent = `${Y[0]}–${Y[Y.length-1]} · ${Y.length} seasons · ${M.length} managers`;
+
+// links to each single-season report
+const yearLink = (y, inner = y) => D.links[y] ? `<a href="${D.links[y]}" aria-label="${y} season report">${inner}</a>` : inner;
+const linked = Y.filter(y => D.links[y]);
+$('seasons').hidden = !linked.length;
+$('seasons').innerHTML = '<span>Season reports</span>' + linked.map(y => yearLink(y)).join('');
+
+// headline tiles
+let best = null, worst = null;
+M.forEach(m => Object.entries(m.seasons).forEach(([y, s]) => {
+  if (!best || s.luck > best.s.luck) best = {m, y, s};
+  if (!worst || s.luck < worst.s.luck) worst = {m, y, s};
+}));
+const tiles = [
+  ['Luckiest all-time', M[0].name, `${sg(M[0].luck)} wins over ${M[0].n} seasons`],
+  ['Unluckiest all-time', M[M.length-1].name, `${sg(M[M.length-1].luck)} wins over ${M[M.length-1].n} seasons`],
+  ['Luckiest season', `${best.m.name}, ${best.y}`, `${sg(best.s.luck)} wins (went ${best.s.rec})`],
+  ['Unluckiest season', `${worst.m.name}, ${worst.y}`, `${sg(worst.s.luck)} wins (went ${worst.s.rec})`],
+];
+$('headline').innerHTML = tiles.map(([k, v, d]) => `<div class=stat><div class=k>${k}</div><div class=v>${esc(v)}</div><div class=d>${d}</div></div>`).join('');
+
+// all-time bars
+const maxTot = Math.max(...M.map(m => Math.abs(m.luck))) || 1;
+$('bars').innerHTML = M.map((m, i) => {
+  const pct = Math.abs(m.luck) / maxTot * 46, pos = m.luck >= 0;
+  const bar = `<span class="bar ${pos ? 'pos' : 'neg'}" style="${pos ? 'left:50%' : 'left:' + (50 - pct) + '%'};width:${pct}%"></span>`;
+  const val = `<span class=val style="${pos ? 'left:calc(50% + ' + pct + '% + 6px)' : 'right:calc(50% + ' + pct + '% + 6px)'}">${sg(m.luck)}</span>`;
+  return `<div class=nm title="${esc(m.team)}">${esc(m.name)}</div><div class=track data-i=${i}><span class=zero></span>${bar}${val}</div>`;
+}).join('');
+$('bars').querySelectorAll('.track').forEach(t => {
+  const m = M[t.dataset.i];
+  t.onmousemove = e => showTip(e, `<b>${esc(m.name)}</b>${m.n} seasons · luck ${sg(m.luck)} (${sg(m.per)}/season)<br>Actual ${m.rec} · expected W ${m.xw}`);
+  t.onmouseleave = hideTip;
+});
+
+// heatmap: diverging, blue = lucky, red = unlucky, gray midpoint
+let maxCell = 0;
+M.forEach(m => Object.values(m.seasons).forEach(s => maxCell = Math.max(maxCell, Math.abs(s.luck))));
+maxCell = maxCell || 1;
+function cellStyle(v) {
+  const p = Math.round(Math.min(1, Math.abs(v) / maxCell) * 100);
+  const col = v >= 0 ? 'var(--pos)' : 'var(--neg)';
+  return `background:color-mix(in oklab, ${col} ${p}%, var(--mid));color:${p > 78 ? '#fff' : 'var(--ink)'}`;
+}
+$('heat').innerHTML = `<tr><th class=nm>Manager</th>${Y.map(y => `<th>${yearLink(y)}</th>`).join('')}<th>Total</th></tr>`
+  + M.map((m, i) => `<tr><td class=nm>${esc(m.name)}</td>` + Y.map(y => m.seasons[y]
+      ? `<td class=cell data-i=${i} data-y=${y} style="${cellStyle(m.seasons[y].luck)}">${sg(m.seasons[y].luck)}</td>`
+      : `<td class=empty>–</td>`).join('') + `<td class=tot>${sg(m.luck)}</td></tr>`).join('');
+$('heat').querySelectorAll('td.cell').forEach(td => {
+  td.onmousemove = e => showTip(e, seasonTip(M[td.dataset.i], td.dataset.y));
+  td.onmouseleave = hideTip;
+});
+
+// line chart
+const pick = $('pick');
+pick.innerHTML = M.map((m, i) => `<option value=${i}>${esc(m.name)}</option>`).join('');
+let sel = 0, cumulative = false;
+function series(m) {
+  let run = 0;
+  return Y.map(y => {
+    const s = m.seasons[y];
+    if (!s) return null;
+    run += s.luck;
+    return cumulative ? run : s.luck;
+  });
+}
+function drawLine() {
+  const W = 800, H = 300, L = 44, R = 18, T = 14, B = 30, svg = $('line');
+  const all = M.map(series);
+  const ext = Math.max(1, ...all.flat().filter(v => v !== null).map(Math.abs));
+  const step = [0.5, 1, 2, 5, 10, 20].find(st => ext / st <= 4) || 50;
+  const top = Math.ceil(ext / step) * step;
+  const x = i => Y.length === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (Y.length - 1);
+  const y = v => T + (top - v) / (2 * top) * (H - T - B);
+  const path = s => { let d = '', pen = false;
+    s.forEach((v, i) => { if (v === null) { pen = false; return; } d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1); pen = true; });
+    return d; };
+  let g = '';
+  for (let v = -top; v <= top + 1e-9; v += step) {
+    const z = Math.abs(v) < 1e-9;
+    g += `<line x1=${L} x2=${W - R} y1=${y(v)} y2=${y(v)} stroke="var(${z ? '--axis' : '--grid'})" stroke-width=1 />`
+       + `<text x=${L - 8} y=${y(v) + 4} text-anchor=end>${z ? '0' : sg(v).replace('.00', '').replace(/\.50$/, '.5')}</text>`;
+  }
+  Y.forEach((yr, i) => g += yearLink(yr, `<text x=${x(i)} y=${H - 8} text-anchor=middle>${yr}</text>`));
+  all.forEach((s, i) => { if (i !== sel) g += `<path d="${path(s)}" fill=none stroke="var(--other)" stroke-opacity=.35 stroke-width=1.25 />`; });
+  all.forEach((s, i) => { if (i !== sel) g += `<path d="${path(s)}" fill=none stroke=transparent stroke-width=10 data-pick=${i} style="cursor:pointer" />`; });
+  g += `<path d="${path(all[sel])}" fill=none stroke="var(--pos)" stroke-width=2 stroke-linejoin=round />`;
+  all[sel].forEach((v, i) => { if (v === null) return;
+    g += `<circle cx=${x(i)} cy=${y(v)} r=4.5 fill="var(--pos)" stroke="var(--surface)" stroke-width=2 />`
+       + `<circle cx=${x(i)} cy=${y(v)} r=14 fill=transparent data-pt=${i} />`; });
+  svg.innerHTML = g;
+  svg.querySelectorAll('[data-pick]').forEach(p => {
+    const m = M[p.dataset.pick];
+    p.onclick = () => { sel = +p.dataset.pick; pick.value = sel; drawLine(); hideTip(); };
+    p.onmousemove = e => showTip(e, `<b>${esc(m.name)}</b>Click to highlight`);
+    p.onmouseleave = hideTip;
+  });
+  svg.querySelectorAll('[data-pt]').forEach(c => {
+    const m = M[sel], yr = Y[c.dataset.pt], v = all[sel][c.dataset.pt];
+    c.onmousemove = e => showTip(e, seasonTip(m, yr) + (cumulative ? `<br><b style="display:inline">Running total ${sg(v)}</b>` : ''));
+    c.onmouseleave = hideTip;
+  });
+  $('keyName').textContent = M[sel].name;
+  $('lineTitle').textContent = (cumulative ? 'Cumulative luck' : 'Luck by season') + ' — ' + M[sel].name;
+}
+pick.onchange = () => { sel = +pick.value; drawLine(); };
+$('mSeason').onclick = () => { cumulative = false; $('mSeason').setAttribute('aria-pressed','true'); $('mCum').setAttribute('aria-pressed','false'); drawLine(); };
+$('mCum').onclick = () => { cumulative = true; $('mCum').setAttribute('aria-pressed','true'); $('mSeason').setAttribute('aria-pressed','false'); drawLine(); };
+drawLine();
+
+// records table
+$('rec').innerHTML = '<tr><th>Manager</th><th>Seasons</th><th>Actual</th><th>vs Median</th><th>All-Play</th><th>Exp. W</th><th>Luck</th><th>Per season</th><th>Schedule luck</th><th>Lucky W / Unlucky L</th><th>PF</th></tr>'
+  + M.map(m => `<tr><td>${esc(m.name)}<small>${esc(m.team)}</small></td><td>${m.n}</td><td>${m.rec}</td><td>${m.med}</td>`
+    + `<td>${m.ap}<small>${m.ap_pct.toFixed(3)}</small></td><td>${m.xw.toFixed(2)}</td><td>${sg(m.luck)}</td><td>${sg(m.per)}</td><td>${sg(m.sched)}</td>`
+    + `<td>${m.lw} / ${m.ul}</td><td>${m.pf.toFixed(1)}</td></tr>`).join('');
+</script></body></html>
