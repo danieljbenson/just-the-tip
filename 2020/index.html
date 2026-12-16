@@ -153,7 +153,8 @@ if (P) {
   if (P.main) {
     sections.unshift(['playoffs', 'Playoffs']); $('playoffs').hidden = false;
     draw(P.main, $('mainBr'));
-    $('poCap').textContent = 'Seeds are on the left; the outlined games are the champion’s path. A tie goes to the higher seed.';
+    $('poCap').textContent = 'Seeds are on the left; ' + (P.main.champion !== '?' ? 'the outlined games are the champion’s path.'
+      : 'scores and winners fill in as each week goes final.') + ' A tie goes to the higher seed.';
     if (P.main.third) $('thirdG').innerHTML = `<div class=third><div class=rd><h3>3rd place game</h3>${game(P.main.third)}</div></div>`;
   }
   if (P.losers) {
